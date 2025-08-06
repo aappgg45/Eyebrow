@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>محادثة ذكية</title>
+  <style>
+    body { font-family: Arial; background: #f2f2f2; padding: 20px; }
+    #chat-box { background: #fff; border-radius: 10px; padding: 15px; height: 400px; overflow-y: auto; border: 1px solid #ccc; }
+    .message { margin: 10px 0; }
+    .user { color: blue; }
+    .bot { color: green; }
+    input, button { padding: 10px; font-size: 16px; }
+  </style>
+</head>
+<body>
+
+  <h2>دردشة مع البوت المصري 🤖</h2>
+  <div id="chat-box"></div>
+  <input type="text" id="userInput" placeholder="اكتب رسالتك..." />
+  <button onclick="sendMessage()">إرسال</button>
+
+  <script>
+    async function sendMessage() {
+      const input = document.getElementById("userInput");
+      const message = input.value.trim();
+      if (!message) return;
+
+      addMessage("user", message);
+      input.value = "";
+
+      // ابعت الرسالة للسيرفر عشان يرد
+      const response = await fetch("bot.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: "message=" + encodeURIComponent(message)
+      });
+
+      const reply = await response.text();
+      addMessage("bot", reply);
+    }
+
+    function addMessage(sender, text) {
+      const box = document.getElementById("chat-box");
+      const div = document.createElement("div");
+      div.className = "message " + sender;
+      div.textContent = (sender === "user" ? "👤: " : "🤖: ") + text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+  </script>
+
+</body>
+</html>
